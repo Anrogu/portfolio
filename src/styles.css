@@ -69,20 +69,33 @@ html.dark .project-card:focus-visible .project-title {
     pointer-events: auto;
 }
 
-/* Tarjetas glassmorphism */
+/* Barra de progreso de scroll (se anima con transform: no forzar repaints) */
+#scroll-bar { will-change: transform; }
+
+/* Tarjetas glassmorphism.
+   Sin box-shadow grande: durante el scroll se repintaba con el canvas detrás
+   y provocaba frames largos. El borde y el fondo mantienen la separación. */
 .glass-card {
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 20px 40px -15px rgba(43, 45, 66, 0.08);
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: none;
     transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
 }
 
 html.dark .glass-card {
-    background: rgba(24, 26, 48, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    background: rgba(24, 26, 48, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+}
+
+/* En móvil el blur compite más con el canvas: se reduce. */
+@media (max-width: 767px) {
+    .glass-card {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
 }
 
 /* Thumb del toggle de tema: la distancia la calcula theme.js (--thumb-x) */

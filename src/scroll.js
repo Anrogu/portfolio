@@ -1,8 +1,12 @@
 import { CONFIG } from './config.js';
-import { gsap } from './gsap.js';
+import { gsap, ScrollTrigger } from './gsap.js';
 import { prefersReduced } from './utils.js';
 
 export function setupScroll(stage) {
+    // En móvil, la barra de direcciones cambia el viewport y puede provocar
+    // refrescos de ScrollTrigger a mitad de scroll (saltos/tirones).
+    ScrollTrigger.config({ ignoreMobileResize: true });
+
     const target = stage.groups.scroll;
     const { order, states, scrub } = CONFIG.scroll;
 
@@ -55,4 +59,10 @@ export function setupScroll(stage) {
             });
         }
     );
+
+    // Las fuentes locales pueden cambiar la altura de las secciones al cargar.
+    // Recalcular los triggers evita desfases al hacer scroll.
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
 }

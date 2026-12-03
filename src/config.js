@@ -15,12 +15,17 @@ export const CONFIG = {
     },
 
     renderer: {
-        maxPixelRatio: { desktop: 2, mobile: 1.5 },
+        // 2x en pantallas retina multiplica por 4 los píxeles a sombrear.
+        // 1.25 en escritorio y 1.5 en móvil mantienen nitidez y reducen
+        // bastante la carga por frame en GPUs integradas.
+        maxPixelRatio: { desktop: 1.25, mobile: 1.5 },
         exposure: 1.1
     },
 
     shadows: {
-        mapSize: 2048,
+        // 1024 es suficiente para esta habitación estilizada y cuesta 4x menos
+        // que 2048 al regenerar el shadow map en cada frame de scroll.
+        mapSize: 1024,
         extent: 11,        // la habitación se desplaza y escala con el scroll
         far: 60,
         normalBias: 0.03
@@ -126,7 +131,9 @@ export const CONFIG = {
     // ------------------------------------------------------------------------
     scroll: {
         order: ['hero', 'about', 'projects', 'contact'],
-        scrub: 1.2,
+        // Menos retardo que 1.2: la habitación sigue el scroll de forma más
+        // directa y se perciben menos tirones al cambiar de sección.
+        scrub: 0.6,
         states: {
             desktop: {
                 hero:     { x: 0,    y: 0,    rot: 0,     s: 1 },

@@ -52,7 +52,10 @@ export function createStage(container) {
     const pixelRatio = () =>
         Math.min(window.devicePixelRatio, isMobile() ? rCfg.maxPixelRatio.mobile : rCfg.maxPixelRatio.desktop);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    // MSAA solo cuando se renderiza a resolución nativa. En pantallas 2x/3x
+    // el canvas ya se reduce a 1.5x, así que el downscale hace de antialias
+    // y ahorramos bastante relleno por frame.
+    const renderer = new THREE.WebGLRenderer({ antialias: pixelRatio() <= 1.1, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(sizes.width, sizes.height);
     renderer.setPixelRatio(pixelRatio());
     renderer.shadowMap.enabled = true;
