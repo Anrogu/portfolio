@@ -71,6 +71,16 @@ npm run preview
 
 The generated site is in `dist/` and can be deployed to any static host. Because `vite.config.js` uses `base: './'`, it also works from a subdirectory such as GitHub Pages.
 
+## 🌐 Deployment (GitHub Pages)
+
+The site is published to GitHub Pages from the `gh-pages` branch.
+
+*   **Live site:** https://anrogu.github.io/portfolio/
+*   **Deploy changes:** `npm run deploy` builds `dist/` and pushes it to `gh-pages`.
+*   **First-time setup:** in the repository, open **Settings → Pages**, set **Source** to **Deploy from a branch**, and choose branch `gh-pages` / folder `/ (root)`.
+
+The `deploy` script uses the `gh-pages` package. Pushing to `main` does not deploy automatically; run `npm run deploy` after your changes.
+
 ## 🎨 3D Assets
 
 The current scene uses the **procedural room** (`CONFIG.glb.enabled = false` in `src/config.js`). The previous Blender export used generic node names (`Cube`, `Cube.001`, etc.), so it did not activate the interactive hooks.
