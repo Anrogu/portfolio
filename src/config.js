@@ -7,12 +7,6 @@ export const CONFIG = {
     // Debe coincidir con la clave del script inline del <head> en index.html
     storageKey: 'portfolio-theme',
 
-    contact: {
-        // URL que recibe el POST del formulario (p. ej. https://formspree.io/f/xxxx
-        // o tu propia API). Vacío = modo demo: no se envía nada.
-        endpoint: ''
-    },
-
     camera: {
         position: [12, 10, 12],
         lookAt: [0, 1.2, 0],
@@ -39,7 +33,14 @@ export const CONFIG = {
         deskFallbackPosition: [-0.8, 1.85, -1.6],
         monitorFallbackPosition: [0.2, 1.9, -1.65],
         deskDistance: 7,
-        monitorDistance: 4.5
+        monitorDistance: 4.5,
+
+        // Luz muy tenue de la pecera procedural.
+        aquarium: {
+            color: '#7dd3fc',
+            intensity: 0.35,
+            distance: 2.2
+        }
     },
 
     // ------------------------------------------------------------------------
@@ -47,9 +48,13 @@ export const CONFIG = {
     // Si el archivo no existe o falla la carga, se usa la habitación procedural.
     // ------------------------------------------------------------------------
     glb: {
-        enabled: true,
+        // El .glb actual aún no tiene los nombres que espera room.js
+        // (screen*, lamp_light, chair, plant…). Mientras se renombra en Blender,
+        // usamos la habitación procedural, que sí activa todas las interacciones.
+        enabled: false,
         url: './models/room.glb',
-        dracoPath: 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/',
+        // Decoder local copiado desde three/examples/jsm/libs/draco/gltf.
+        dracoPath: './draco/',
 
         // Centra el modelo en X/Z, apoya el piso en y=0 y lo escala para que su lado
         // más largo mida `targetSize` unidades. Así los estados de scroll sirven

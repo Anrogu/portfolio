@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
+import { gsap } from './gsap.js';
 import { dur } from './utils.js';
 
 const KEY = CONFIG.storageKey;
@@ -47,8 +48,8 @@ export function setupTheme() {
         html.classList.toggle('light', !night);
 
         btn.setAttribute('aria-pressed', String(night));
-        btn.setAttribute('aria-label', night ? 'Modo noche activado' : 'Modo noche');
-        label.textContent = night ? 'Noche' : 'Día';
+        btn.setAttribute('aria-label', night ? 'Night mode activated' : 'night mode');
+        label.textContent = night ? 'Night' : 'Day';
         label.style.right = night ? 'auto' : '0.75rem';
         label.style.left = night ? '0.75rem' : 'auto';
         iconSun.classList.toggle('hidden', night);
@@ -58,7 +59,7 @@ export function setupTheme() {
 
     function tweenColor(color, hex, duration, onUpdate) {
         const c = new THREE.Color(hex);
-        window.gsap.to(color, { r: c.r, g: c.g, b: c.b, duration, overwrite: 'auto', onUpdate });
+        gsap.to(color, { r: c.r, g: c.g, b: c.b, duration, overwrite: 'auto', onUpdate });
     }
 
     function updateTint() {
@@ -66,10 +67,9 @@ export function setupTheme() {
     }
 
     function applyRig(name, animate) {
-        if (!rig || !window.gsap) return;
+        if (!rig) return;
         const t = CONFIG.themes[name];
         const d = animate ? dur(1.2) : 0;
-        const gsap = window.gsap;
 
         tweenColor(rig.ambient.color, t.ambient.color, d);
         gsap.to(rig.ambient, { intensity: t.ambient.intensity, duration: d, overwrite: 'auto' });

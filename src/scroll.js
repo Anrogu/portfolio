@@ -1,10 +1,8 @@
 import { CONFIG } from './config.js';
+import { gsap } from './gsap.js';
 import { prefersReduced } from './utils.js';
 
 export function setupScroll(stage) {
-    const { gsap, ScrollTrigger } = window;
-    gsap.registerPlugin(ScrollTrigger);
-
     const target = stage.groups.scroll;
     const { order, states, scrub } = CONFIG.scroll;
 

@@ -1,6 +1,4 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { CONFIG } from './config.js';
 
 // ============================================================================
@@ -25,6 +23,7 @@ function emptyHooks() {
     return {
         baked: false,
         sway: [],            // [{ object, baseY, amp, speed }]
+        fish: [],            // peces de la pecera procedural
         bounce: null,        // objeto que salta al cambiar la pantalla (silla)
         lampAnchor: null,    // Object3D donde va la luz de la lámpara
         monitorAnchor: null, // Object3D donde va la luz de los monitores
@@ -211,6 +210,162 @@ export function createProceduralRoom(mats) {
         plantGroup.add(leaf);
     });
 
+    // Pecera (entre la planta y la estantería, apoyada en la pared izquierda)
+    const aquarium = new THREE.Group();
+    aquarium.position.set(-2.36, 0, 0.4);
+    aquarium.rotation.y = Math.PI / 2;
+    room.add(aquarium);
+
+    const tankBaseY = 0.61;
+    const tankW = 0.8;
+    const tankH = 0.5;
+    const tankD = 0.42;
+
+    // Mueble bajo
+    const tankStand = setupMesh(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.5), m.woodDark));
+    tankStand.position.y = 0.275;
+    aquarium.add(tankStand);
+
+    const tankTop = setupMesh(new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.06, 0.56), m.woodLight));
+    tankTop.position.y = 0.58;
+    aquarium.add(tankTop);
+
+    // Cristal, agua y grava
+    const glassMat = new THREE.MeshStandardMaterial({
+        color: 0xbfefff,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.05,
+        metalness: 0,
+        side: THREE.DoubleSide,
+        depthWrite: false
+    });
+    const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x2f9fd0,
+        transparent: true,
+        opacity: 0.2,
+        roughness: 0.1,
+        metalness: 0,
+        emissive: 0x0ea5e9,
+        emissiveIntensity: 0.08,
+        depthWrite: false
+    });
+
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(tankW, tankH, tankD), glassMat);
+    glass.position.y = tankBaseY + tankH / 2;
+    aquarium.add(glass);
+
+    const water = new THREE.Mesh(new THREE.BoxGeometry(tankW - 0.06, tankH - 0.1, tankD - 0.06), waterMat);
+    water.position.y = tankBaseY + 0.05 + (tankH - 0.1) / 2;
+    aquarium.add(water);
+
+    const gravel = new THREE.Mesh(new THREE.BoxGeometry(tankW - 0.08, 0.04, tankD - 0.08), std(0xd6c3a1, 0.95));
+    gravel.position.y = tankBaseY + 0.04;
+    gravel.receiveShadow = true;
+    aquarium.add(gravel);
+
+    // Marco metálico
+    const rimGeo = new THREE.BoxGeometry(tankW + 0.04, 0.035, tankD + 0.04);
+    [tankBaseY + 0.018, tankBaseY + tankH - 0.018].forEach((y) => {
+        const rim = setupMesh(new THREE.Mesh(rimGeo, m.metalDark));
+        rim.position.y = y;
+        aquarium.add(rim);
+    });
+
+    const postGeo = new THREE.BoxGeometry(0.03, tankH, 0.03);
+    [
+        [-tankW / 2, -tankD / 2],
+        [-tankW / 2, tankD / 2],
+        [tankW / 2, -tankD / 2],
+        [tankW / 2, tankD / 2]
+    ].forEach(([x, z]) => {
+        const post = setupMesh(new THREE.Mesh(postGeo, m.metalDark));
+        post.position.set(x, tankBaseY + tankH / 2, z);
+        aquarium.add(post);
+    });
+
+    // Luz superior muy tenue
+    const lampBar = new THREE.Mesh(
+        new THREE.BoxGeometry(tankW - 0.16, 0.035, 0.055),
+        new THREE.MeshStandardMaterial({
+            color: 0xe0f2fe,
+            emissive: 0x7dd3fc,
+            emissiveIntensity: 0.65,
+            roughness: 0.3
+        })
+    );
+    lampBar.position.set(0, tankBaseY + tankH - 0.055, 0);
+    aquarium.add(lampBar);
+
+    const aquariumLight = new THREE.PointLight(
+        CONFIG.lights.aquarium.color,
+        CONFIG.lights.aquarium.intensity,
+        CONFIG.lights.aquarium.distance,
+        2
+    );
+    aquariumLight.position.set(0, tankBaseY + tankH - 0.09, 0);
+    aquarium.add(aquariumLight);
+
+    // Decoración: plantas pequeñas y una roca
+    const tankPlantMat = std(0x2dd4bf, 0.65);
+    [
+        [-0.27, 0.08, -0.08, 0.065],
+        [0.24, 0.07, 0.07, 0.05]
+    ].forEach(([x, y, z, r]) => {
+        const plant = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), tankPlantMat);
+        plant.position.set(x, tankBaseY + y, z);
+        aquarium.add(plant);
+    });
+
+    const rock = setupMesh(new THREE.Mesh(new THREE.DodecahedronGeometry(0.07, 0), std(0x64748b, 0.9)), false, true);
+    rock.position.set(0.05, tankBaseY + 0.1, -0.06);
+    aquarium.add(rock);
+
+    // Peces
+    const fishColors = [0xf59e0b, 0x38bdf8];
+    function createFish(color, x, y, z, scale, speed, phase) {
+        const fish = new THREE.Group();
+        const fishMat = std(color, 0.5, { emissive: color, emissiveIntensity: 0.08 });
+
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), fishMat);
+        body.scale.set(1.45, 0.85, 0.7);
+        body.castShadow = false;
+        fish.add(body);
+
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.1, 4), fishMat);
+        tail.rotation.z = Math.PI / 2;
+        tail.position.x = -0.12;
+        tail.castShadow = false;
+        fish.add(tail);
+
+        const eye = new THREE.Mesh(
+            new THREE.SphereGeometry(0.012, 6, 6),
+            new THREE.MeshBasicMaterial({ color: 0x111827 })
+        );
+        eye.position.set(0.058, 0.018, 0.032);
+        fish.add(eye);
+
+        fish.position.set(x, y, z);
+        fish.scale.setScalar(scale);
+        aquarium.add(fish);
+
+        hooks.fish.push({
+            object: fish,
+            baseX: x,
+            baseY: y,
+            baseZ: z,
+            baseRotY: fish.rotation.y,
+            speed,
+            phase,
+            rangeX: 0.1,
+            rangeY: 0.035,
+            rangeZ: 0.045
+        });
+    }
+
+    createFish(fishColors[0], -0.16, tankBaseY + 0.26, 0.03, 0.9, 0.7, 0);
+    createFish(fishColors[1], 0.17, tankBaseY + 0.36, -0.05, 0.75, 0.9, 1.8);
+
     // Cuadro
     const artFrame = setupMesh(new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.2, 0.08), m.metalDark));
     artFrame.position.set(2.0, 2.8, -2.62);
@@ -334,22 +489,6 @@ export function fitModel(model, cfg = CONFIG.glb) {
     return wrapper;
 }
 
-function loadGLTF(cfg, onProgress) {
-    const draco = new DRACOLoader();
-    draco.setDecoderPath(cfg.dracoPath);
-    const loader = new GLTFLoader();
-    loader.setDRACOLoader(draco);
-
-    return new Promise((resolve, reject) => {
-        loader.load(
-            cfg.url,
-            (gltf) => { draco.dispose(); resolve(gltf); },
-            (event) => { if (event.lengthComputable && onProgress) onProgress(event.loaded / event.total); },
-            (error) => { draco.dispose(); reject(error); }
-        );
-    });
-}
-
 function attachLights(group, hooks, lights) {
     const { deskLight, monitorLight } = lights;
     const { deskFallbackPosition, monitorFallbackPosition } = CONFIG.lights;
@@ -381,6 +520,9 @@ export async function loadRoom({ renderer, lights, onProgress }) {
 
     if (cfg.enabled) {
         try {
+            // Se carga aparte para no incluir GLTFLoader/DRACOLoader en el bundle
+            // inicial mientras la escena procedural está activa.
+            const { loadGLTF } = await import('./glb-loader.js');
             const gltf = await loadGLTF(cfg, onProgress);
             const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
             const hooks = prepareGLB(gltf.scene, { mats, cfg, anisotropy });

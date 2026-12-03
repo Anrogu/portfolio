@@ -1,12 +1,12 @@
-// Configuración para el CDN de Tailwind (se carga después de cdn.tailwindcss.com).
-// Si migras a Tailwind CLI / Vite, este mismo objeto va en tailwind.config.js (module.exports).
-tailwind.config = {
+/** @type {import('tailwindcss').Config} */
+export default {
+    content: ['./index.html', './src/**/*.{js,css}'],
     darkMode: 'class',
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                mono: ['"JetBrains Mono"', 'monospace']
+                sans: ['"Plus Jakarta Sans Variable"', 'sans-serif'],
+                mono: ['"JetBrains Mono Variable"', 'monospace']
             },
             colors: {
                 cream: '#f5efe6',

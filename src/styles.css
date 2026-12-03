@@ -1,3 +1,10 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Tailwind (preflight) ya hace el reset: no se repite aquí. */
 
 /* Las utilidades (p. ej. .flex) vencen al [hidden] del navegador: se fuerza. */

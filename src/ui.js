@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { PROJECTS } from './content.js';
+import { gsap } from './gsap.js';
 import { dur, prefersReduced } from './utils.js';
 
 // ============================================================================
@@ -44,70 +45,10 @@ function renderProjects() {
     });
 }
 
-function setupForm() {
-    const form = document.getElementById('contact-form');
-    const status = document.getElementById('form-feedback');
-    if (!form || !status) return;
-
-    const submitBtn = form.querySelector('[type="submit"]');
-    const baseClass = 'min-h-[1.25rem] text-xs font-semibold text-center pt-1 ';
-    let timer = null;
-
-    function say(message, kind) {
-        const tone = kind === 'error'
-            ? 'text-red-700 dark:text-red-300'
-            : kind === 'ok'
-                ? 'text-emerald-700 dark:text-emerald-300'
-                : '';
-        status.className = baseClass + tone;
-        status.textContent = message;
-        clearTimeout(timer);
-        if (message) timer = setTimeout(() => { status.textContent = ''; }, 8000);
-    }
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        // Honeypot: un bot rellena el campo oculto; fingimos éxito y no enviamos
-        if (form.elements._gotcha && form.elements._gotcha.value) {
-            form.reset();
-            say('¡Mensaje enviado! Gracias por escribirme.', 'ok');
-            return;
-        }
-
-        const endpoint = CONFIG.contact.endpoint;
-        if (!endpoint) {
-            console.warn('[contacto] CONFIG.contact.endpoint está vacío: el mensaje no se envió.');
-            say('Modo demo: todavía no hay un destino configurado, así que el mensaje no se envió.', 'info');
-            return;
-        }
-
-        submitBtn.disabled = true;
-        say('Enviando…', 'info');
-
-        try {
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: { Accept: 'application/json' },
-                body: new FormData(form)
-            });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            form.reset();
-            say('¡Mensaje enviado! Gracias por escribirme.', 'ok');
-        } catch (error) {
-            console.error('[contacto] Error al enviar:', error);
-            say('No se pudo enviar el mensaje. Inténtalo de nuevo en unos minutos.', 'error');
-        } finally {
-            submitBtn.disabled = false;
-        }
-    });
-}
-
 export function setupPage() {
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
     renderProjects();
-    setupForm();
 }
 
 // ============================================================================
@@ -120,7 +61,6 @@ export function disableStageControls() {
 }
 
 export function setupStageControls({ stage, room }) {
-    const gsap = window.gsap;
     const { lights } = stage;
 
     // Cambiar color de las pantallas (solo si el modelo tiene mallas "screen*")

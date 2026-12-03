@@ -7,6 +7,7 @@ import { createMotion } from './motion.js';
 import { setupScroll } from './scroll.js';
 import { setupTheme } from './theme.js';
 import { setupPage, setupStageControls, disableStageControls } from './ui.js';
+import { gsap } from './gsap.js';
 
 const loaderEl = document.getElementById('loader');
 const loaderBar = document.getElementById('loader-bar');
@@ -44,10 +45,6 @@ async function boot() {
     const theme = setupTheme();
     setupPage();
 
-    if (!window.gsap || !window.ScrollTrigger) {
-        showFallback('GSAP no está disponible');
-        return;
-    }
     if (!isWebGLAvailable()) {
         showFallback('WebGL no está disponible en este navegador');
         return;
@@ -61,7 +58,7 @@ async function boot() {
         return;
     }
 
-    if (loaderText) loaderText.textContent = 'Cargando habitación…';
+    if (loaderText) loaderText.textContent = 'Loading room…';
     const room = await loadRoom({
         renderer: stage.renderer,
         lights: stage.lights,
@@ -95,7 +92,7 @@ async function boot() {
         intro.scale.set(1, 1, 1);
     } else {
         intro.scale.set(0.01, 0.01, 0.01);
-        window.gsap.to(intro.scale, {
+        gsap.to(intro.scale, {
             x: 1, y: 1, z: 1,
             duration: CONFIG.intro.duration,
             ease: 'elastic.out(1, 0.75)',
